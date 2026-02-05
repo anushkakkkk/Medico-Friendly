@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medico - Symptom Checker</title>
+    <link rel="stylesheet" href="health.css">
+    <link rel="stylesheet" href="homepg.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+
+        /* Symptom Checker Specific Styles */
+        .medicine-card {
+    cursor: pointer;
+}
+
+.medicine-card .medicine-details {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.medicine-card.expanded .medicine-details {
+    max-height: 500px;
+}
+.medicine-recommendations {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    background-color: rgba(243, 244, 246, 0.5);
+    border-radius: 10px;
+    border-left: 4px solid var(--accent-color);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+[data-theme="dark"] .medicine-recommendations {
+    background-color: rgba(31, 41, 55, 0.3);
+}
+
+.medicine-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.medicine-header i {
+    font-size: 1.25rem;
+    color: var(--accent-color);
+}
+
+.medicine-header h6 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--accent-color);
+    font-weight: 600;
+}
+
+.medicine-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+}
+
+.medicine-card {
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    border: 1px solid var(--input-border);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.medicine-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.medicine-name {
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.medicine-name i {
+    color: var(--accent-color);
+    font-size: 0.9rem;
+}
+
+.medicine-details {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.medicine-detail {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.medicine-detail i {
+    color: var(--link-color);
+    margin-top: 0.1rem;
+    font-size: 0.8rem;
+}
+
+.medicine-detail-label {
+    font-weight: 500;
+    color: var(--link-color);
+    min-width: 60px;
+}
+
+.medicine-note {
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    background-color: rgba(255, 242, 181, 0.3);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+[data-theme="dark"] .medicine-note {
+    background-color: rgba(253, 230, 138, 0.1);
+}
+
+.medicine-note i {
+    color: #f59e0b;
+}
+
+.medicine-disclaimer {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background-color: rgba(59, 130, 246, 0.1);
+    border-radius: 6px;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    line-height: 1.4;
+}
+
+.medicine-disclaimer i {
+    color: var(--accent-color);
+    margin-top: 0.1rem;
+}
+.medicine-recommendations {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background-color: rgba(59, 130, 246, 0.05);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent-color);
+}
+
+.medicine-recommendations h6 {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    color: var(--accent-color);
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.medicine-recommendations h6 i {
+    font-size: 1rem;
+}
+
+.medicine-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.medicine-list li {
+    padding: 0.75rem 0;
+    border-bottom: 1px dashed var(--input-border);
+}
+
+.medicine-list li:last-child {
+    border-bottom: none;
+}
+
+.medicine-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--link-color);
+}
+
+.medicine-details span {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.medicine-note {
+    font-style: italic;
+    color: var(--accent-color);
+}
+
+.medicine-disclaimer {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--link-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.condition-metrics {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.probability-value, .severity-value {
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.probability-value {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: var(--accent-color);
+}
+
+.probability-value.high-probability {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.probability-value.medium-probability {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+
+.probability-value.low-probability {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.severity-value {
+    background-color: rgba(156, 163, 175, 0.1);
+}
+
+.severity-value.high-severity {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.severity-value.medium-severity {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+
+.severity-value.low-severity {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.condition-warning {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    padding: 0.75rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.condition-warning i {
+    font-size: 1.2rem;
+}
+
+.condition-warning strong {
+    font-weight: 600;
+}
+.results-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--input-border);
+}
+
+.results-header h4 {
+    margin-bottom: 0.5rem;
+    color: var(--accent-color);
+}
+
+.results-header p {
+    color: var(--link-color);
+    font-size: 0.9rem;
+}
+
+.results-container {
+    margin-bottom: 1.5rem;
+}
+
+.condition-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.probability-value {
+    font-weight: 600;
+    font-size: 1rem;
+    background-color: rgba(59, 130, 246, 0.1);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.probability-value.high-probability {
+    color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.1);
+}
+
+.probability-value.medium-probability {
+    color: #f59e0b;
+    background-color: rgba(245, 158, 11, 0.1);
+}
+
+.probability-value.low-probability {
+    color: #10b981;
+    background-color: rgba(16, 185, 129, 0.1);
+}
+
+.probability-bar {
+    width: 100%;
+    height: 24px;
+    background-color: var(--input-bg);
+    border-radius: 12px;
+    margin: 0.5rem 0 1rem;
+    overflow: hidden;
+    position: relative;
+}
+
+.probability-bar-fill {
+    height: 100%;
+    transition: width 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+}
+
+.probability-bar-fill span {
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+}
+
+.probability-bar-fill.high-probability {
+    background-color: #ef4444;
+}
+
+.probability-bar-fill.medium-probability {
+    background-color: #f59e0b;
+}
+
+.probability-bar-fill.low-probability {
+    background-color: #10b981;
+}
+
+.condition-details {
+    margin: 0.75rem 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.condition-warning {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.condition-warning i {
+    font-size: 1.1rem;
+}
+        .symptom-checker-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .checker-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .checker-header h1 {
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .checker-header p {
+            color: var(--link-color);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .checker-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .step-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            padding: 0 1.5rem;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--input-bg);
+            color: var(--link-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border: 2px solid var(--input-border);
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .step-indicator.active .step-number {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+        
+        .step-indicator.completed .step-number {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+        
+        .step-title {
+            font-size: 0.9rem;
+            color: var(--link-color);
+            font-weight: 500;
+        }
+        
+        .step-indicator.active .step-title,
+        .step-indicator.completed .step-title {
+            color: var(--text-color);
+        }
+        
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: var(--input-border);
+            z-index: 0;
+        }
+        
+        .progress-line-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background-color: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+        
+        .step-content {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .symptom-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+        
+        .symptom-category {
+            background-color: var(--input-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid var(--input-border);
+        }
+        
+        .symptom-category h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .symptom-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+        
+        .symptom-option {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background-color: var(--card-bg);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid var(--input-border);
+        }
+        
+        .symptom-option:hover {
+            border-color: var(--accent-color);
+        }
+        
+        .symptom-option.selected {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-color: var(--accent-color);
+        }
+        
+        .symptom-option input {
+            margin-right: 0.75rem;
+        }
+        
+        .symptom-icon {
+            margin-right: 0.75rem;
+            color: var(--accent-color);
+        }
+        
+        .step-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+        }
+        
+        .btn-next, .btn-prev {
+            min-width: 120px;
+        }
+        
+        .btn-prev {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+        }
+        
+        .btn-prev:hover {
+            background-color: var(--input-border);
+        }
+        
+        .symptom-detail {
+            background-color: var(--input-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--input-border);
+        }
+        
+        .symptom-detail h4 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Results Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--link-color);
+        }
+        
+        .close-modal:hover {
+            color: var(--text-color);
+        }
+        
+        .condition-card {
+            background-color: var(--input-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .condition-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .condition-probability {
+            font-weight: 500;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .btn-close-modal {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+        }
+        
+        .btn-close-modal:hover {
+            background-color: var(--input-border);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .symptom-categories {
+                grid-template-columns: 1fr;
+            }
+            
+            .step-indicator {
+                padding: 0 0.5rem;
+            }
+            
+            .step-title {
+                font-size: 0.8rem;
+                text-align: center;
+            }
+        }
+        /* Doctor Modal Styles */
+.doctor-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.7);
+    z-index: 1000;
+    overflow-y: auto;
+}
+
+.doctor-modal .modal-content {
+    background-color: var(--card-bg);
+    margin: 5% auto;
+    padding: 25px;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    position: relative;
+    color: var(--text-color);
+}
+
+.close-doctor-modal {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--text-color);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close-doctor-modal:hover {
+    color: var(--accent-color);
+}
+
+.doctor-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--card-shadow);
+}
+
+.doctor-card h3 {
+    color: var(--accent-color);
+    margin-top: 0;
+}
+
+.doctor-info {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 15px;
+    align-items: center;
+}
+
+.doctor-image {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent-color);
+}
+
+.doctor-details p {
+    margin: 5px 0;
+}
+
+.schedule-form {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--input-border);
+}
+
+.loading-message {
+    text-align: center;
+    padding: 20px;
+    font-style: italic;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>Medico Friendly</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="/home"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="/profile"><i class="fas fa-user"></i> Profile</a></li>
+                    <li><a href="/health-stats"><i class="fas fa-chart-line"></i> Health Stats</a></li>
+                    <li><a href="/symptom-checker" class="active"><i class="fas fa-thermometer-half"></i> Symptom Checker</a></li>
+                    <li><a href="/about"><i class="fas fa-info-circle"></i> About</a></li>
+                    <li><a href="/contact"><i class="fas fa-envelope"></i> Contact</a></li>
+                    <li><a href="/settings"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Header -->
+            <header>
+                <div class="header-content">
+                    <h2>Symptom Checker</h2>
+                    <div class="header-actions">
+                        <div class="theme-toggle">
+                            <label for="theme-switch">
+                                <i class="fas fa-moon"></i>
+                                <span>Dark Mode</span>
+                            </label>
+                            <input type="checkbox" id="theme-switch">
+                        </div>
+                        
+                    </div>
+                </div>
+            </header>
+
+            <!-- Symptom Checker Content -->
+            <div class="symptom-checker-container">
+                <div class="checker-header">
+                    <h1>Advanced Symptom Analysis</h1>
+                    <p>Select your symptoms and provide details to get a preliminary assessment of potential conditions based on your health profile.</p>
+                </div>
+
+                <!-- Step Indicators -->
+                <div class="checker-steps">
+                    <div class="progress-line">
+                        <div class="progress-line-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div class="step-indicator active" data-step="1">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Select Symptoms</div>
+                    </div>
+                    <div class="step-indicator" data-step="2">
+                        <div class="step-number">2</div>
+                        <div class="step-title">Provide Details</div>
+                    </div>
+                    <div class="step-indicator" data-step="3">
+                        <div class="step-number">3</div>
+                        <div class="step-title">View Results</div>
+                    </div>
+                </div>
+
+                <!-- Symptom Checker Form -->
+                <form id="symptomForm">
+                    <div class="step-content">
+                        <!-- Step 1: Symptom Selection -->
+                        <div class="step active" id="step1">
+                            <h3>What symptoms are you experiencing?</h3>
+                            <p class="step-description">Select all that apply from the categories below.</p>
+                            
+                            <div class="symptom-categories">
+                                <% const categories = [
+                                    { name: 'General', icon: 'fas fa-user', symptoms: [
+                                        { id: 's_98', name: 'Fatigue', icon: 'fas fa-bed' },
+                                        { id: 's_21', name: 'Fever', icon: 'fas fa-temperature-high' },
+                                        { id: 's_8', name: 'Weight loss', icon: 'fas fa-weight' },
+                                        { id: 's_7', name: 'Weight gain', icon: 'fas fa-weight' },
+                                        { id: 's_25', name: 'Weakness', icon: 'fas fa-dumbbell' }
+                                    ]},
+                                    { name: 'Head & Neck', icon: 'fas fa-head-side-virus', symptoms: [
+                                        { id: 's_9', name: 'Headache', icon: 'fas fa-head-side-headphones' },
+                                        { id: 's_10', name: 'Dizziness', icon: 'fas fa-dizzy' },
+                                        { id: 's_11', name: 'Sore throat', icon: 'fas fa-comment-medical' },
+                                        { id: 's_22', name: 'Runny nose', icon: 'fas fa-head-cold' },
+                                        { id: 's_23', name: 'Sinus pain', icon: 'fas fa-head-side-cough' }
+                                    ]},
+                                    { name: 'Chest & Breathing', icon: 'fas fa-lungs', symptoms: [
+                                        { id: 's_13', name: 'Cough', icon: 'fas fa-lungs-virus' },
+                                        { id: 's_14', name: 'Chest pain', icon: 'fas fa-heartbeat' },
+                                        { id: 's_15', name: 'Shortness of breath', icon: 'fas fa-wind' },
+                                        { id: 's_24', name: 'Wheezing', icon: 'fas fa-lungs' },
+                                        { id: 's_26', name: 'Palpitations', icon: 'fas fa-heart' }
+                                    ]},
+                                    { name: 'Abdomen', icon: 'fas fa-stomach', symptoms: [
+                                        { id: 's_16', name: 'Abdominal pain', icon: 'fas fa-stomach' },
+                                        { id: 's_17', name: 'Nausea', icon: 'fas fa-stomach' },
+                                        { id: 's_18', name: 'Vomiting', icon: 'fas fa-stomach' },
+                                        { id: 's_19', name: 'Diarrhea', icon: 'fas fa-toilet' },
+                                        { id: 's_20', name: 'Constipation', icon: 'fas fa-toilet-paper' }
+                                    ]}
+                                ]; %>
+                                
+                                <% categories.forEach(category => { %>
+                                    <div class="symptom-category">
+                                        <h3><i class="<%= category.icon %>"></i> <%= category.name %></h3>
+                                        <div class="symptom-options">
+                                            <% category.symptoms.forEach(symptom => { %>
+                                                <label class="symptom-option">
+                                                    <input type="checkbox" name="symptoms" value="<%= symptom.id %>">
+                                                    <i class="<%= symptom.icon %> symptom-icon"></i>
+                                                    <span><%= symptom.name %></span>
+                                                </label>
+                                            <% }); %>
+                                        </div>
+                                    </div>
+                                <% }); %>
+                            </div>
+                            
+                            <div class="step-actions">
+                                <div></div> <!-- Empty div for spacing -->
+                                <button type="button" class="btn btn-primary btn-next" data-next="step2">
+                                    Next <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Symptom Details -->
+                        <div class="step" id="step2">
+                            <h3>Tell us more about your symptoms</h3>
+                            <p class="step-description">Provide additional details to help us better understand your condition.</p>
+                            
+                            <div id="symptom-details-container">
+                                <!-- Dynamic content will be inserted here -->
+                            </div>
+                            
+                            <div class="step-actions">
+                                <button type="button" class="btn btn-secondary btn-prev" data-prev="step1">
+                                    <i class="fas fa-arrow-left"></i> Back
+                                </button>
+                                <button type="submit" class="btn btn-primary btn-submit">
+                                    <i class="fas fa-stethoscope"></i> Analyze Symptoms
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Results Modal -->
+            <div class="modal" id="resultsModal">
+                <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <h3>Symptom Analysis Results</h3>
+                    <p>Based on your symptoms and health profile, here are the possible conditions:</p>
+                    
+                    <div id="results-content">
+                        <!-- Results will be displayed here -->
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary btn-close-modal">Close</button>
+                        <button class="btn btn-primary btn-save-report">
+                            <i class="fas fa-save"></i> Save Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Add this modal HTML to your symptom-checker.ejs -->
+<div id="telehealthModal" class="modal">
+    <div class="modal-content">
+        <span class="close-telehealth-modal">&times;</span>
+        <h2 id="telehealthModalTitle">Schedule Telehealth Appointment</h2>
+        
+        <div class="modal-body">
+            <!-- Step 1: Provider Selection -->
+            <div id="telehealthStep1" class="telehealth-step active">
+                <div class="form-group">
+                    <label for="telehealthSpecialty">Specialty Needed</label>
+                    <select id="telehealthSpecialty" class="form-control">
+                        <option value="">Select a specialty</option>
+                        <option value="General Practitioner">General Practitioner</option>
+                        <option value="Cardiologist">Cardiologist</option>
+                        <option value="Neurologist">Neurologist</option>
+                        <option value="ENT specialist">ENT Specialist</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="telehealthCondition">Condition (optional)</label>
+                    <input type="text" id="telehealthCondition" class="form-control" 
+                           placeholder="Briefly describe your condition">
+                </div>
+                
+                <button id="btnFindTelehealthProviders" class="btn-primary">
+                    <i class="fas fa-search"></i> Find Providers
+                </button>
+            </div>
+            
+            <!-- Step 2: Provider List -->
+            <div id="telehealthStep2" class="telehealth-step">
+                <div id="telehealthProvidersLoading" class="loading-message">
+                    <i class="fas fa-spinner fa-spin"></i> Loading available providers...
+                </div>
+                
+                <div id="telehealthProvidersList" class="providers-list" style="display: none;">
+                    <!-- Providers will be loaded here -->
+                </div>
+                
+                <button class="btn-secondary btn-prev-telehealth">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+            </div>
+            
+            <!-- Step 3: Schedule Appointment -->
+            <div id="telehealthStep3" class="telehealth-step">
+                <div class="provider-info">
+                    <img id="selectedProviderImage" src="" alt="Provider" class="provider-image">
+                    <div>
+                        <h3 id="selectedProviderName"></h3>
+                        <p id="selectedProviderSpecialty"></p>
+                        <p id="selectedProviderCredentials"></p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="telehealthAppointmentDate">Select Date & Time</label>
+                    <select id="telehealthAppointmentDate" class="form-control">
+                        <!-- Time slots will be loaded here -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="telehealthNotes">Notes (optional)</label>
+                    <textarea id="telehealthNotes" class="form-control" 
+                              placeholder="Any additional information for the doctor"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn-secondary btn-prev-telehealth">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button id="btnConfirmTelehealth" class="btn-primary">
+                        <i class="fas fa-calendar-check"></i> Confirm Appointment
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 4: Confirmation -->
+            <div id="telehealthStep4" class="telehealth-step">
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Appointment Scheduled!</h3>
+                    
+                    <div id="telehealthConfirmationDetails">
+                        <!-- Appointment details will be shown here -->
+                    </div>
+                    
+                    <button id="btnCloseTelehealthModal" class="btn-primary">
+                        
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+        </main>
+    </div>
+    <!-- Doctor Search Modal -->
+<div id="doctorModal" class="doctor-modal">
+    <div class="modal-content">
+        <span class="close-doctor-modal">&times;</span>
+        <h2 id="modalTitle">Find a Doctor</h2>
+        <div id="doctorResults">
+            <p class="loading-message"><i class="fas fa-spinner fa-spin"></i> Loading doctors...</p>
+        </div>
+    </div>
+</div>
+    <script>
+        // Enhanced Symptom Checker Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Theme switching
+            const themeSwitch = document.getElementById('theme-switch');
+            const body = document.body;
+            
+            // Check for saved theme preference
+            if (localStorage.getItem('theme') === 'dark') {
+                body.setAttribute('data-theme', 'dark');
+                themeSwitch.checked = true;
+            }
+            
+            themeSwitch.addEventListener('change', function() {
+                if (this.checked) {
+                    body.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    body.setAttribute('data-theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+    
+            // Initialize symptom checker
+            initSymptomChecker();
+        });
+    
+        function initSymptomChecker() {
+            console.log("Initializing symptom checker...");
+            
+            const symptomForm = document.getElementById('symptomForm');
+            if (!symptomForm) {
+                console.error("Symptom form not found!");
+                return;
+            }
+    
+            symptomForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                console.log("Form submitted - starting analysis");
+                analyzeSymptoms();
+            });
+    
+            // Navigation between steps
+            document.querySelectorAll('.btn-next').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const currentStep = this.closest('.step');
+                    const nextStepId = this.getAttribute('data-next');
+                    
+                    // Validate before proceeding
+                    if (nextStepId === 'step2' && !validateStep1()) {
+                        return;
+                    }
+                    
+                    currentStep.classList.remove('active');
+                    document.getElementById(nextStepId).classList.add('active');
+                    updateStepIndicators(nextStepId);
+                    
+                    if (nextStepId === 'step2') {
+                        prepareSymptomDetails();
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.btn-prev').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const currentStep = this.closest('.step');
+                    const prevStepId = this.getAttribute('data-prev');
+                    
+                    currentStep.classList.remove('active');
+                    document.getElementById(prevStepId).classList.add('active');
+                    updateStepIndicators(prevStepId);
+                });
+            });
+    
+            // Modal controls
+            const modal = document.getElementById('resultsModal');
+            if (modal) {
+                const closeModal = document.querySelector('.close-modal');
+                const btnCloseModal = document.querySelector('.btn-close-modal');
+                
+                if (closeModal) {
+                    closeModal.addEventListener('click', () => modal.style.display = 'none');
+                }
+                
+                if (btnCloseModal) {
+                    btnCloseModal.addEventListener('click', () => modal.style.display = 'none');
+                }
+                
+                window.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            }
+        }
+    
+        function validateStep1() {
+            const selectedSymptoms = document.querySelectorAll('input[name="symptoms"]:checked');
+            if (selectedSymptoms.length === 0) {
+                alert('Please select at least one symptom to continue.');
+                return false;
+            }
+            return true;
+        }
+    
+        function updateStepIndicators(activeStepId) {
+            const stepNumber = activeStepId.replace('step', '');
+            const indicators = document.querySelectorAll('.step-indicator');
+            
+            indicators.forEach(indicator => {
+                indicator.classList.remove('active', 'completed');
+                const indicatorStep = indicator.getAttribute('data-step');
+                
+                if (indicatorStep === stepNumber) {
+                    indicator.classList.add('active');
+                } else if (indicatorStep < stepNumber) {
+                    indicator.classList.add('completed');
+                }
+            });
+            
+            // Update progress line
+            const progressFill = document.getElementById('progressFill');
+            if (stepNumber === '1') {
+                progressFill.style.width = '0%';
+            } else if (stepNumber === '2') {
+                progressFill.style.width = '50%';
+            } else if (stepNumber === '3') {
+                progressFill.style.width = '100%';
+            }
+        }
+    
+        function prepareSymptomDetails() {
+            const container = document.getElementById('symptom-details-container');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            const selectedSymptoms = Array.from(document.querySelectorAll('input[name="symptoms"]:checked'));
+            
+            if (selectedSymptoms.length === 0) {
+                container.innerHTML = '<p>Please select at least one symptom.</p>';
+                return;
+            }
+            
+            selectedSymptoms.forEach(symptom => {
+                const symptomId = symptom.value;
+                const symptomName = symptom.parentElement.querySelector('span').textContent;
+                const symptomIcon = symptom.parentElement.querySelector('.symptom-icon').className;
+                
+                const symptomDetail = document.createElement('div');
+                symptomDetail.className = 'symptom-detail';
+                symptomDetail.innerHTML = `
+                    <h4><i class="${symptomIcon}"></i> ${symptomName}</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Duration</label>
+                            <select class="symptom-duration" data-symptom="${symptomId}">
+                                <option value="1">Less than 1 day</option>
+                                <option value="2" selected>1-3 days</option>
+                                <option value="3">4-7 days</option>
+                                <option value="4">More than 7 days</option>
+                                <option value="5">More than 1 month</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Severity</label>
+                            <select class="symptom-severity" data-symptom="${symptomId}">
+                                <option value="1">Mild (noticeable but not disruptive)</option>
+                                <option value="2" selected>Moderate (interferes with daily activities)</option>
+                                <option value="3">Severe (makes daily activities very difficult)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Additional Notes (optional)</label>
+                        <textarea class="symptom-notes" data-symptom="${symptomId}" placeholder="Describe your symptom in more detail..."></textarea>
+                    </div>
+                `;
+                
+                container.appendChild(symptomDetail);
+            });
+        }
+    
+        function analyzeSymptoms() {
+            console.log("Starting symptom analysis...");
+            
+            const selectedSymptoms = Array.from(
+                document.querySelectorAll('input[name="symptoms"]:checked')
+            ).map(input => {
+                console.log("Selected symptom:", input.value);
+                return input.value;
+            });
+    
+            if (selectedSymptoms.length === 0) {
+                console.error("No symptoms selected");
+                showError("Please select at least one symptom");
+                return;
+            }
+    
+            // Collect symptom details
+            const symptomDetails = [];
+            selectedSymptoms.forEach(symptomId => {
+                const durationEl = document.querySelector(`.symptom-duration[data-symptom="${symptomId}"]`);
+                const severityEl = document.querySelector(`.symptom-severity[data-symptom="${symptomId}"]`);
+                
+                console.log(`Symptom ${symptomId} - duration: ${durationEl?.value}, severity: ${severityEl?.value}`);
+                
+                symptomDetails.push({
+                    id: symptomId,
+                    duration: durationEl ? durationEl.value : '2',
+                    severity: severityEl ? severityEl.value : '2'
+                });
+            });
+    
+            const submitBtn = document.querySelector('.btn-submit');
+            if (!submitBtn) {
+                console.error("Submit button not found!");
+                return;
+            }
+    
+            // Show loading state
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            submitBtn.disabled = true;
+    
+            // Debug the payload
+            const payload = {
+                symptoms: selectedSymptoms,
+                symptomDetails: symptomDetails,
+                userInfo: {
+                    age: <%= age %>,
+                    gender: '<%= gender %>'
+                }
+            };
+            console.log("Sending payload:", payload);
+    
+            fetch('/check-symptoms', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => {
+                console.log("Received response status:", response.status);
+                if (!response.ok) {
+                    console.error("API error:", response.statusText);
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Received data:", data);
+                if (data.success) {
+                    showResults(data);
+                } else {
+                    console.error("API returned error:", data.message);
+                    showError(data.message || "Error analyzing symptoms");
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                showError("An error occurred while analyzing symptoms. Please try again.");
+            })
+            .finally(() => {
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+            });
+        }
+    
+        function showResults(data) {
+    const modal = document.getElementById('resultsModal');
+    const resultsContent = document.getElementById('results-content');
+    
+    if (!modal || !resultsContent) {
+        console.error('Modal or results content element not found');
+        return;
+    }
+    
+    // Clear previous results
+    resultsContent.innerHTML = '';
+    
+    // Check if we have a successful response with conditions
+    if (data.success === false) {
+        // Handle API error case
+        resultsContent.innerHTML = `
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>${data.message || "An error occurred while analyzing symptoms. Please try again."}</p>
+            </div>
+        `;
+        modal.style.display = 'flex';
+        return;
+    }
+    
+    if (!data.conditions || data.conditions.length === 0) {
+        // No conditions found case
+        resultsContent.innerHTML = `
+            <div class="no-results">
+                <i class="fas fa-info-circle"></i>
+                <p>No specific conditions identified based on your symptoms.</p>
+                <p>Consider consulting a healthcare provider if symptoms persist or worsen.</p>
+            </div>
+        `;
+        
+        // Add disclaimer
+        const disclaimer = document.createElement('div');
+        disclaimer.className = 'disclaimer';
+        disclaimer.innerHTML = `
+            <p><strong>Disclaimer:</strong> This analysis is for informational purposes only and is not a substitute for professional medical advice. Always consult with a healthcare provider for proper diagnosis and treatment.</p>
+        `;
+        resultsContent.appendChild(disclaimer);
+        
+        modal.style.display = 'flex';
+        return;
+    }
+    
+    // We have conditions to display
+    // Sort by probability (highest first)
+    data.conditions.sort((a, b) => b.probability - a.probability);
+    
+    // Create a results header
+    const resultsHeader = document.createElement('div');
+    resultsHeader.className = 'results-header';
+    resultsHeader.innerHTML = `
+        <h4>Symptom Analysis Results</h4>
+        <p>Based on your symptoms and health profile, here are the possible conditions:</p>
+    `;
+    resultsContent.appendChild(resultsHeader);
+    
+    // Create a results container
+    const resultsContainer = document.createElement('div');
+    resultsContainer.className = 'results-container';
+    
+    // Process each condition
+    data.conditions.forEach(condition => {
+        const probabilityPercentage = Math.round(condition.probability * 100);
+        const severity = condition.severity || 'moderate';
+        
+        // Determine probability styling
+        let probabilityClass = '';
+        if (probabilityPercentage > 70) probabilityClass = 'high-probability';
+        else if (probabilityPercentage > 30) probabilityClass = 'medium-probability';
+        else probabilityClass = 'low-probability';
+        
+        // Determine severity styling
+        let severityClass, severityIcon, severityText;
+        switch(severity.toLowerCase()) {
+            case 'high':
+            case 'severe':
+                severityClass = 'high-severity';
+                severityIcon = 'fas fa-exclamation-triangle';
+                severityText = 'Severe';
+                break;
+            case 'moderate':
+            case 'medium':
+                severityClass = 'medium-severity';
+                severityIcon = 'fas fa-exclamation-circle';
+                severityText = 'Moderate';
+                break;
+            default:
+                severityClass = 'low-severity';
+                severityIcon = 'fas fa-info-circle';
+                severityText = 'Mild';
+        }
+        
+        // Create condition card
+        const conditionCard = document.createElement('div');
+        conditionCard.className = 'condition-card';
+        
+        // Add condition header with name and metrics
+        conditionCard.innerHTML = `
+            <div class="condition-header">
+                <h4 class="condition-name">${condition.name}</h4>
+                <div class="condition-metrics">
+                    <span class="probability-value ${probabilityClass}">
+                        <i class="fas fa-chart-line"></i>
+                        ${probabilityPercentage}% probability
+                    </span>
+                    <span class="severity-value ${severityClass}">
+                        <i class="${severityIcon}"></i>
+                        ${severityText} severity
+                    </span>
+                </div>
+            </div>
+            
+            <div class="probability-bar">
+                <div class="probability-bar-fill ${probabilityClass}" style="width: ${probabilityPercentage}%">
+                    <span>${probabilityPercentage}%</span>
+                </div>
+            </div>
+        `;
+        
+        // Add medicine recommendations if available
+        if (condition.medicines && condition.medicines.length > 0) {
+            conditionCard.innerHTML += `
+                <div class="medicine-recommendations">
+                    <div class="medicine-header">
+                        <i class="fas fa-pills"></i>
+                        <h6>Recommended OTC Medications</h6>
+                    </div>
+                    
+                    <ul class="medicine-list">
+                        ${condition.medicines.map(med => `
+                            <li class="medicine-card">
+                                <div class="medicine-name">
+                                    <i class="fas fa-capsules"></i>
+                                    ${med.name}
+                                </div>
+                                
+                                <div class="medicine-details">
+                                    <div class="medicine-detail">
+                                        <span class="medicine-detail-label"><i class="fas fa-clock"></i> Dosage:</span>
+                                        <span>${med.dosage}</span>
+                                    </div>
+                                    
+                                    ${med.max ? `
+                                    <div class="medicine-detail">
+                                        <span class="medicine-detail-label"><i class="fas fa-ban"></i> Max:</span>
+                                        <span>${med.max}</span>
+                                    </div>
+                                    ` : ''}
+                                    
+                                    ${med.note ? `
+                                    <div class="medicine-note">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        <span>${med.note}</span>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    
+                    <div class="medicine-disclaimer">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Always consult a healthcare provider before use. Read labels carefully and never exceed recommended dosages.</span>
+                    </div>
+                </div>
+            `;
+        }
+        if (condition.probability > 0.3 || condition.severity === 'high') {
+    const specialties = {
+        'headache': 'neurologist',
+        'fever': 'general practitioner',
+        'sore throat': 'ENT specialist',
+        'chest pain': 'cardiologist',
+        'abdominal pain': 'gastroenterologist'
+    };
+    
+    const specialty = specialties[condition.name.toLowerCase()] || 'general practitioner';
+    const urgency = condition.severity === 'high' ? 'within 24 hours' : 
+                  condition.severity === 'medium' ? 'within 3 days' : 'when convenient';
+    
+    conditionCard.innerHTML += `
+        <div class="doctor-recommendation">
+            <div class="recommendation-header">
+                <i class="fas fa-user-md"></i>
+                <h5>Doctor Recommendation</h5>
+            </div>
+            <div class="recommendation-content">
+                <p>Based on your ${condition.name} symptoms (${Math.round(condition.probability*100)}% probability), 
+                we recommend consulting a <strong>${specialty}</strong>.</p>
+                <p><strong>Recommended urgency:</strong> ${urgency}</p>
+                <div class="doctor-actions">
+                    <button class="btn btn-primary btn-find-doctor" data-specialty="${specialty}">
+                        <i class="fas fa-search"></i> Find a ${specialty}
+                    </button>
+                    <button class="btn btn-secondary btn-telehealth">
+                        <i class="fas fa-video"></i> Schedule Telehealth
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+        // Add warning for high probability/severe conditions
+        if (probabilityClass === 'high-probability' || severityClass === 'high-severity') {
+            conditionCard.innerHTML += `
+                <div class="condition-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>Important:</strong> This condition has a ${probabilityClass === 'high-probability' ? 'high probability' : ''}${probabilityClass === 'high-probability' && severityClass === 'high-severity' ? ' and ' : ''}${severityClass === 'high-severity' ? 'high severity' : ''}.
+                        Please consider consulting a healthcare professional promptly.
+                    </div>
+                </div>
+            `;
+        }
+        
+        resultsContainer.appendChild(conditionCard);
+    });
+    
+    resultsContent.appendChild(resultsContainer);
+    
+    // Add general disclaimer
+    const disclaimer = document.createElement('div');
+    disclaimer.className = 'disclaimer';
+    disclaimer.innerHTML = `
+        <p><strong>Disclaimer:</strong> This analysis is for informational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition.</p>
+    `;
+    resultsContent.appendChild(disclaimer);
+    
+    // Show the modal
+    modal.style.display = 'flex';
+    
+    // Add click handlers for medicine cards to expand/collapse details
+    document.querySelectorAll('.medicine-card').forEach(card => {
+        card.addEventListener('click', function() {
+            this.classList.toggle('expanded');
+        });
+    });
+}
+// Doctor search functionality
+function initDoctorSearch() {
+    const doctorModal = document.getElementById('doctorModal');
+    const closeDoctorModal = document.querySelector('.close-doctor-modal');
+    const doctorResults = document.getElementById('doctorResults');
+    const modalTitle = document.getElementById('modalTitle');
+    
+    // Close modal
+    if (closeDoctorModal) {
+        closeDoctorModal.addEventListener('click', () => {
+            doctorModal.style.display = 'none';
+        });
+    }
+    
+    // Close when clicking outside
+    window.addEventListener('click', (e) => {
+        if (e.target === doctorModal) {
+            doctorModal.style.display = 'none';
+        }
+    });
+    
+    // Handle Find Doctor buttons (including dynamically added ones)
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('btn-find-doctor') || 
+            e.target.closest('.btn-find-doctor')) {
+            const btn = e.target.classList.contains('btn-find-doctor') ? 
+                        e.target : e.target.closest('.btn-find-doctor');
+            const specialty = btn.getAttribute('data-specialty');
+            
+            // Open modal and search for doctors
+            openDoctorSearch(specialty);
+        }
+    });
+    
+    function openDoctorSearch(specialty) {
+        modalTitle.textContent = `Find a ${specialty}`;
+        doctorModal.style.display = 'block';
+        doctorResults.innerHTML = '<p class="loading-message"><i class="fas fa-spinner fa-spin"></i> Loading doctors...</p>';
+        
+        fetch(`/api/doctors?specialty=${encodeURIComponent(specialty)}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success && data.doctors && data.doctors.length > 0) {
+                    displayDoctors(data.doctors);
+                } else {
+                    doctorResults.innerHTML = `
+                        <div class="no-doctors">
+                            <p><i class="fas fa-exclamation-circle"></i> No ${specialty} doctors found in your area.</p>
+                            <p>Please try again later or contact support.</p>
+                            <button class="btn btn-primary" onclick="window.location.href='/contact'">
+                                <i class="fas fa-headset"></i> Contact Support
+                            </button>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching doctors:', error);
+                doctorResults.innerHTML = `
+                    <div class="error-message">
+                        <p><i class="fas fa-exclamation-triangle"></i> Failed to load doctors. Please try again later.</p>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            });
+    }
+    
+    function displayDoctors(doctors) {
+        doctorResults.innerHTML = doctors.map(doctor => `
+            <div class="doctor-card">
+                <div class="doctor-info">
+                    <img src="${doctor.image || '/images/default-doctor.jpg'}" 
+                         alt="${doctor.name}" 
+                         class="doctor-image"
+                         onerror="this.src='/images/default-doctor.jpg'">
+                    <div class="doctor-details">
+                        <h3>${doctor.name}</h3>
+                        <p><strong>Specialty:</strong> ${doctor.specialty}</p>
+                        <p><strong>Location:</strong> ${doctor.location}</p>
+                        <p><strong>Phone:</strong> ${doctor.phone || 'Not available'}</p>
+                        <p><strong>Rating:</strong> ${doctor.rating}/5</p>
+                        <p><strong>Distance:</strong> ${doctor.distance}</p>
+                    </div>
+                </div>
+                
+                <div class="availability">
+                    <h4>Availability:</h4>
+                    <ul>
+                        ${doctor.availability.map(time => `<li><i class="far fa-clock"></i> ${time}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="schedule-form">
+                    <h4><i class="fas fa-calendar-plus"></i> Schedule Appointment</h4>
+                    <form class="appointment-form" data-doctor-id="${doctor.id}">
+                        <div class="form-group">
+                            <label for="appointmentTime-${doctor.id}">Date & Time:</label>
+                            <input type="datetime-local" 
+                                   id="appointmentTime-${doctor.id}" 
+                                   name="appointmentTime" 
+                                   required 
+                                   class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-calendar-check"></i> Schedule Appointment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        `).join('');
+        
+        // Add form submission handlers
+        // In your frontend JavaScript
+document.querySelectorAll('.appointment-form').forEach(form => {
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scheduling...';
+        submitBtn.disabled = true;
+
+        try {
+            const formData = new FormData(this);
+            const appointmentData = {
+                doctorId: this.getAttribute('data-doctor-id'),
+                dateTime: formData.get('appointmentTime'),
+                symptoms: formData.get('condition') || 'General Consultation'
+            };
+
+            console.log('Sending appointment data:', appointmentData); // Debug log
+
+            const response = await fetch('/api/schedule-appointment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}` // If using JWT
+                },
+                body: JSON.stringify(appointmentData)
+            });
+
+            const data = await response.json();
+            console.log('Response data:', data); // Debug log
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Failed to schedule appointment');
+            }
+
+            // Show success
+            alert(`Appointment scheduled! Reference ID: ${data.appointment.id}`);
+            
+            // Close modal
+            document.getElementById('doctorModal').style.display = 'none';
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert(`Error: ${error.message}`);
+        } finally {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    });
+});
+    }
+}
+
+
+// Initialize doctor search when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    initDoctorSearch();
+});
+        function showError(message) {
+            const resultsContent = document.getElementById('results-content');
+            const modal = document.getElementById('resultsModal');
+            
+            if (!resultsContent || !modal) return;
+            
+            resultsContent.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>${message}</p>
+                </div>
+            `;
+            modal.style.display = 'flex';
+        }
+        // Add click to expand/collapse details
+document.querySelectorAll('.medicine-card').forEach(card => {
+    card.addEventListener('click', function() {
+        this.classList.toggle('expanded');
+    });
+});
+document.addEventListener('click', function(e) {
+    // Handle Find Doctor button
+    if (e.target.classList.contains('btn-find-doctor') || 
+        e.target.closest('.btn-find-doctor')) {
+        const specialty = e.target.getAttribute('data-specialty') || 
+                         e.target.closest('.btn-find-doctor').getAttribute('data-specialty');
+        alert(`This would search for ${specialty} doctors in a real implementation`);
+    }
+    
+    // Handle Telehealth button
+    if (e.target.classList.contains('btn-telehealth') || 
+        e.target.closest('.btn-telehealth')) {
+        alert('This would open telehealth scheduling in a real implementation');
+    }
+});
+// Fetch Telehealth Providers
+async function fetchTelehealthProviders(specialty) {
+    const response = await fetch(`/api/telehealth-providers?specialty=${encodeURIComponent(specialty)}`, {
+        credentials: 'include'
+    });
+    if (!response.ok) throw new Error('Failed to fetch providers');
+    return await response.json();
+}
+
+// Book Telehealth Appointment
+async function bookTelehealthAppointment(providerId, slot, condition, notes) {
+    const response = await fetch('/api/book-telehealth', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+            providerId,
+            slot,
+            condition,
+            notes
+        })
+    });
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Booking failed');
+    }
+    return await response.json();
+}
+// Telehealth Scheduling Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Telehealth Modal Elements
+    const telehealthModal = document.getElementById('telehealthModal');
+    const closeTelehealthModal = document.querySelector('.close-telehealth-modal');
+    const btnCloseTelehealthModal = document.getElementById('btnCloseTelehealthModal');
+    
+    // Telehealth Step Elements
+    const telehealthSteps = document.querySelectorAll('.telehealth-step');
+    const btnFindProviders = document.getElementById('btnFindTelehealthProviders');
+    const btnConfirmTelehealth = document.getElementById('btnConfirmTelehealth');
+    const btnPrevTelehealth = document.querySelectorAll('.btn-prev-telehealth');
+    
+    // Current telehealth appointment data
+    let currentTelehealthData = {
+        specialty: '',
+        condition: '',
+        provider: null,
+        dateTime: null,
+        notes: ''
+    };
+    
+    // Open telehealth modal when clicking telehealth buttons
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('btn-telehealth') || 
+            e.target.closest('.btn-telehealth')) {
+            const btn = e.target.classList.contains('btn-telehealth') ? 
+                      e.target : e.target.closest('.btn-telehealth');
+            
+            // Set initial data from the button
+            currentTelehealthData.condition = btn.getAttribute('data-condition') || '';
+            currentTelehealthData.specialty = btn.getAttribute('data-specialty') || '';
+            
+            // If we have a specialty, skip to step 2
+            if (currentTelehealthData.specialty) {
+                document.getElementById('telehealthSpecialty').value = currentTelehealthData.specialty;
+                document.getElementById('telehealthCondition').value = currentTelehealthData.condition;
+                findTelehealthProviders();
+                showTelehealthStep(2);
+            }
+            
+            telehealthModal.style.display = 'block';
+        }
+    });
+    
+    // Close telehealth modal
+    closeTelehealthModal.addEventListener('click', () => {
+        telehealthModal.style.display = 'none';
+        resetTelehealthModal();
+    });
+    
+    btnCloseTelehealthModal.addEventListener('click', () => {
+        telehealthModal.style.display = 'none';
+        resetTelehealthModal();
+    });
+    
+    window.addEventListener('click', (e) => {
+        if (e.target === telehealthModal) {
+            telehealthModal.style.display = 'none';
+            resetTelehealthModal();
+        }
+    });
+    
+    // Find providers button
+    btnFindProviders.addEventListener('click', findTelehealthProviders);
+    
+    // Previous buttons
+    btnPrevTelehealth.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const currentStep = this.closest('.telehealth-step');
+            const currentStepNum = parseInt(currentStep.id.replace('telehealthStep', ''));
+            showTelehealthStep(currentStepNum - 1);
+        });
+    });
+    
+    // Confirm appointment button
+    btnConfirmTelehealth.addEventListener('click', confirmTelehealthAppointment);
+    
+    // Function to show a specific step
+    function showTelehealthStep(stepNumber) {
+        telehealthSteps.forEach(step => step.classList.remove('active'));
+        document.getElementById(`telehealthStep${stepNumber}`).classList.add('active');
+    }
+    
+    // Function to reset the modal
+    function resetTelehealthModal() {
+        showTelehealthStep(1);
+        currentTelehealthData = {
+            specialty: '',
+            condition: '',
+            provider: null,
+            dateTime: null,
+            notes: ''
+        };
+    }
+    
+    // Function to find telehealth providers
+    async function findTelehealthProviders() {
+        const specialty = document.getElementById('telehealthSpecialty').value;
+        const condition = document.getElementById('telehealthCondition').value;
+        
+        if (!specialty) {
+            alert('Please select a specialty');
+            return;
+        }
+        
+        currentTelehealthData.specialty = specialty;
+        currentTelehealthData.condition = condition;
+        
+        showTelehealthStep(2);
+        document.getElementById('telehealthProvidersLoading').style.display = 'block';
+        document.getElementById('telehealthProvidersList').style.display = 'none';
+        
+        try {
+            const response = await fetch(`/api/telehealth-providers?specialty=${encodeURIComponent(specialty)}`);
+            const data = await response.json();
+            
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Failed to load providers');
+            }
+            
+            renderTelehealthProviders(data.providers);
+        } catch (error) {
+            console.error('Error loading telehealth providers:', error);
+            document.getElementById('telehealthProvidersLoading').innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Failed to load providers: ${error.message}</p>
+                </div>
+            `;
+        }
+    }
+    
+    // Function to render telehealth providers
+    function renderTelehealthProviders(providers) {
+        const providersList = document.getElementById('telehealthProvidersList');
+        
+        if (!providers || providers.length === 0) {
+            providersList.innerHTML = `
+                <div class="no-providers">
+                    <i class="fas fa-user-md"></i>
+                    <p>No ${currentTelehealthData.specialty} providers available at this time.</p>
+                    <p>Please try again later or select a different specialty.</p>
+                </div>
+            `;
+        } else {
+            providersList.innerHTML = providers.map(provider => `
+                <div class="provider-card" data-provider-id="${provider.id}">
+                    <div class="provider-header">
+                        <img src="${provider.profileImage || '/images/default-doctor.jpg'}" 
+                             alt="${provider.name}" 
+                             class="provider-thumbnail"
+                             onerror="this.src='/images/default-doctor.jpg'">
+                        <div class="provider-info">
+                            <h3>${provider.name}</h3>
+                            <p class="specialty">${provider.specialty}</p>
+                            <p class="credentials">${provider.credentials || ''}</p>
+                            <div class="rating">
+                                ${Array(Math.floor(provider.rating || 0)).fill('<i class="fas fa-star"></i>').join('')}
+                                ${provider.rating % 1 ? '<i class="fas fa-star-half-alt"></i>' : ''}
+                                ${Array(5 - Math.ceil(provider.rating || 0)).fill('<i class="far fa-star"></i>').join('')}
+                                <span>(${provider.rating}/5)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="provider-details">
+                        <p><i class="fas fa-video"></i> Platform: ${provider.videoPlatform}</p>
+                        <p><i class="fas fa-language"></i> Languages: ${provider.languages?.join(', ') || 'English'}</p>
+                        <p><i class="fas fa-clock"></i> Next available: ${provider.availableSlots[0]?.label || 'Not available'}</p>
+                    </div>
+                    
+                    <button class="btn-primary btn-select-provider">
+                        <i class="fas fa-calendar-plus"></i> Select Provider
+                    </button>
+                </div>
+            `).join('');
+            
+            // Add event listeners to select buttons
+            document.querySelectorAll('.btn-select-provider').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const providerCard = this.closest('.provider-card');
+                    const providerId = providerCard.getAttribute('data-provider-id');
+                    const provider = providers.find(p => p.id == providerId);
+                    
+                    if (provider) {
+                        selectTelehealthProvider(provider);
+                    }
+                });
+            });
+        }
+        
+        document.getElementById('telehealthProvidersLoading').style.display = 'none';
+        providersList.style.display = 'block';
+    }
+    
+    // Function to select a provider and show scheduling step
+    function selectTelehealthProvider(provider) {
+        currentTelehealthData.provider = provider;
+        
+        // Update the UI in step 3
+        document.getElementById('selectedProviderImage').src = provider.profileImage || '/images/default-doctor.jpg';
+        document.getElementById('selectedProviderName').textContent = provider.name;
+        document.getElementById('selectedProviderSpecialty').textContent = provider.specialty;
+        document.getElementById('selectedProviderCredentials').textContent = provider.credentials || '';
+        
+        // Populate time slots
+        const timeSlotSelect = document.getElementById('telehealthAppointmentDate');
+        timeSlotSelect.innerHTML = '';
+        
+        provider.availableSlots.forEach(slot => {
+            const option = document.createElement('option');
+            option.value = slot.value;
+            option.textContent = slot.label;
+            timeSlotSelect.appendChild(option);
+        });
+        
+        showTelehealthStep(3);
+    }
+    
+    // Function to confirm telehealth appointment
+    async function confirmTelehealthAppointment() {
+        const timeSlot = document.getElementById('telehealthAppointmentDate').value;
+        const notes = document.getElementById('telehealthNotes').value;
+        
+        if (!timeSlot) {
+            alert('Please select a time slot');
+            return;
+        }
+        
+        currentTelehealthData.dateTime = timeSlot;
+        currentTelehealthData.notes = notes;
+        
+        btnConfirmTelehealth.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scheduling...';
+        btnConfirmTelehealth.disabled = true;
+        
+        try {
+            const response = await fetch('/api/book-telehealth', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    providerId: currentTelehealthData.provider.id,
+                    slot: currentTelehealthData.dateTime,
+                    condition: currentTelehealthData.condition,
+                    notes: currentTelehealthData.notes
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Failed to schedule appointment');
+            }
+            
+            // Show confirmation
+            showTelehealthConfirmation(data.appointment);
+            showTelehealthStep(4);
+        } catch (error) {
+            console.error('Error scheduling telehealth:', error);
+            alert(`Error: ${error.message}`);
+        } finally {
+            btnConfirmTelehealth.innerHTML = '<i class="fas fa-calendar-check"></i> Confirm Appointment';
+            btnConfirmTelehealth.disabled = false;
+        }
+    }
+    
+    // Function to show confirmation details
+    function showTelehealthConfirmation(appointment) {
+        const formattedDate = new Date(appointment.dateTime).toLocaleString('en-US', {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        document.getElementById('telehealthConfirmationDetails').innerHTML = `
+            <div class="confirmation-detail">
+                <i class="fas fa-user-md"></i>
+                <span>${currentTelehealthData.provider.name}</span>
+            </div>
+            
+            <div class="confirmation-detail">
+                <i class="fas fa-calendar-alt"></i>
+                <span>${formattedDate}</span>
+            </div>
+            
+            <div class="confirmation-detail">
+                <i class="fas fa-video"></i>
+                <span>${currentTelehealthData.provider.videoPlatform}</span>
+            </div>
+            
+            <div class="confirmation-detail">
+                <i class="fas fa-link"></i>
+                <a href="${appointment.meetingLink}" target="_blank">Meeting Link</a>
+            </div>
+            
+            <div class="confirmation-detail">
+                <i class="fas fa-key"></i>
+                <span>Password: ${appointment.meetingPassword}</span>
+            </div>
+            
+            <div class="confirmation-note">
+                <i class="fas fa-envelope"></i>
+                <p>A confirmation has been sent to your email with all the details.</p>
+            </div>
+        `;
+    }
+});
+
+    </script>
+</body>
+</html>

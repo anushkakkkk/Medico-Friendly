@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthCheck | Symptom Checker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <i class="fas fa-heartbeat"></i>
+                <span>Medico Friendly</span>
+            </div>
+            
+            <div class="navbar-links">
+                <ul>
+                    <li class="dropdown">
+                        <a>Services <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-menu">
+                            <p><i class="fas fa-search-plus"></i> Symptom Analysis - Get potential conditions</p>
+                            <p><i class="fas fa-pills"></i> OTC Recommendations - Suggested medications</p>
+                            <p><i class="fas fa-user-md"></i> Doctor Matching - Find specialists near you</p>
+                            <p><i class="fas fa-exclamation-triangle"></i> Emergency Alerts - When to seek immediate care</p>
+                            <p><i class="fas fa-history"></i> Health History - Track your symptoms over time</p>
+                        </div>
+                    </li>
+                    <li class="dropdown">
+                        <a>Doctors <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-menu">
+                            <p><i class="fas fa-heartbeat"></i> General Physicians - Primary care providers</p>
+                            <p><i class="fas fa-lungs"></i> Pulmonologists - Respiratory specialists</p>
+                            <p><i class="fas fa-brain"></i> Neurologists - Brain and nerve specialists</p>
+                            <p><i class="fas fa-allergies"></i> Allergists - Allergy and immunology experts</p>
+                            <p><i class="fas fa-stomach"></i> Gastroenterologists - Digestive system doctors</p>
+                            <p><i class="fas fa-baby"></i> Pediatricians - Child health specialists</p>
+                        </div>
+                    </li>
+                    <li class="dropdown">
+                        <a>Contact <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-menu">
+                            <p><i class="fas fa-map-marker-alt"></i> Main Hospital: 123 Medical Drive, Health City</p>
+                            <p><i class="fas fa-phone"></i> Emergency: (123) 456-7890</p>
+                            <p><i class="fas fa-envelope"></i> Email: info@medico.example.com</p>
+                            <p><i class="fas fa-clock"></i> Hours: Mon-Fri 8:00 AM - 6:00 PM</p>
+                            <p><i class="fas fa-ambulance"></i> Emergency Services: 24/7</p>
+                        </div>
+                    </li>
+                    <li class="dropdown">
+                        <a>About <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-menu">
+                            <p><i class="fas fa-lightbulb"></i> Our Mission - Democratizing healthcare access</p>
+                            <p><i class="fas fa-shield-alt"></i> Privacy First - Your data stays confidential</p>
+                            <p><i class="fas fa-flask"></i> Medical Accuracy - Reviewed by healthcare professionals</p>
+                            <p><i class="fas fa-globe"></i> Global Reach - Serving users worldwide</p>
+                            <p><i class="fas fa-users"></i> User-Focused - Designed for everyone's needs</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="navbar-actions">
+                <a href="/" class="btn btn-outline">Login</a>
+                <a href="/signup" class="btn btn-primary">Sign Up</a>
+            </div>
+            
+            <div class="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <div class="login-hero">
+        <div class="overlay"></div>
+        <div class="login-container">
+            <div class="login-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-user-circle"></i> Member Login</h2>
+                    <p>Access your personalized health insights</p>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" id="email" placeholder="Enter your email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <div class="password-input">
+                            <input type="password" id="password" placeholder="Enter your password" required>
+                            <i class="fas fa-eye" id="togglePassword"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <div class="remember-me">
+                            <input type="checkbox" id="rememberMe">
+                            <label for="rememberMe">Remember me</label>
+                        </div>
+                        <a href="/forgot-password" class="forgot-password">Forgot password?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn-login">
+                        <span>Login</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                    
+                    <div class="social-login">
+                        <div class="divider">
+                            <span>OR</span>
+                        </div>
+                        <div class="social-buttons">
+                            <button type="button" class="btn-google">
+                                <i class="fab fa-google"></i> Continue with Google
+                            </button>
+                            <button type="button" class="btn-apple">
+                                <i class="fab fa-apple"></i> Continue with Apple
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="register-link">
+                        New to MedicoFriendly? <a href="/signup">Create account</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+        // Mobile menu toggle
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            document.querySelector('.navbar-links').classList.toggle('active');
+        });
+    
+        // Improved dropdown functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdowns = document.querySelectorAll('.dropdown');
+            
+            dropdowns.forEach(dropdown => {
+                const link = dropdown.querySelector('a');
+                const menu = dropdown.querySelector('.dropdown-menu');
+                
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    document.querySelectorAll('.dropdown-menu').forEach(otherMenu => {
+                        if (otherMenu !== menu) otherMenu.style.display = 'none';
+                    });
+                    
+                    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+                });
+                
+                menu.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+            });
+            
+            document.addEventListener('click', function() {
+                document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                    menu.style.display = 'none';
+                });
+            });
+        });
+    
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            this.classList.toggle('fa-eye-slash');
+        });
+    
+        // Enhanced login form submission
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            const loginBtn = document.querySelector('.btn-login');
+            
+            // Show loading state
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            loginBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password, rememberMe })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Redirect to /home on successful login
+                    window.location.href = '/home';
+                } else {
+                    alert(data.message || 'Login failed. Please try again.');
+                    loginBtn.innerHTML = '<span>Login</span><i class="fas fa-arrow-right"></i>';
+                    loginBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('An error occurred. Please try again.');
+                loginBtn.innerHTML = '<span>Login</span><i class="fas fa-arrow-right"></i>';
+                loginBtn.disabled = false;
+            }
+        });
+        
+    function handleCredentialResponse(response) {
+        const loginBtn = document.querySelector('.btn-google');
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+        loginBtn.disabled = true;
+
+        // Send the credential to your server
+        fetch('/auth/google', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ credential: response.credential })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = data.redirectUrl || '/home';
+            } else {
+                alert(data.message || 'Google login failed');
+                loginBtn.innerHTML = '<i class="fab fa-google"></i> Continue with Google';
+                loginBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred during Google login');
+            loginBtn.innerHTML = '<i class="fab fa-google"></i> Continue with Google';
+            loginBtn.disabled = false;
+        });
+    }
+
+    // Render Google Sign-In button
+    window.onload = function() {
+        google.accounts.id.initialize({
+            client_id: '641887644369-p4iicjjsa18gua0mkjgc9us4t4b5bm7r.apps.googleusercontent.com', 
+            callback: handleCredentialResponse,
+            ux_mode: 'popup'
+        });
+
+        // Optional: Customize the button
+        google.accounts.id.renderButton(
+            document.querySelector('.btn-google'),
+            { 
+                type: 'standard',
+                theme: 'outline',
+                size: 'large',
+                text: 'continue_with',
+                shape: 'rectangular',
+                logo_alignment: 'left'
+            }
+        );
+    };
+    </script>
+</body>
+</html>

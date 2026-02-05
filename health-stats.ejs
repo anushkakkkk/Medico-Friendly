@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Stats - Medico</title>
+    <link rel="stylesheet" href="homepg.css">
+    <link rel="stylesheet" href="health.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <%- include('partials/sidebar') %>
+        
+        <main>
+            <header>
+                <h1><i class="fas fa-chart-line"></i> Health Statistics</h1>
+                <p class="subtitle">Track your health metrics and progress</p>
+            </header>
+            
+            <div class="health-stats">
+                <!-- BMI Card -->
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <i class="fas fa-weight stat-icon"></i>
+                        <h3>Body Mass Index (BMI)</h3>
+                    </div>
+                    <div class="stat-value"><%= bmi %></div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Underweight</span>
+                            <span>Obese</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: <%= Math.min(100, (bmi / 40) * 100) %>%;"></div>
+                        </div>
+                        <div class="bmi-scale">
+                            <div class="bmi-category <%= bmi < 18.5 ? 'active' : '' %>">Under</div>
+                            <div class="bmi-category <%= bmi >= 18.5 && bmi < 25 ? 'active' : '' %>">Normal</div>
+                            <div class="bmi-category <%= bmi >= 25 && bmi < 30 ? 'active' : '' %>">Over</div>
+                            <div class="bmi-category <%= bmi >= 30 ? 'active' : '' %>">Obese</div>
+                        </div>
+                    </div>
+                    <p class="stat-description">
+                        <% if (bmi < 18.5) { %>
+                            You are underweight. Consider consulting a nutritionist.
+                        <% } else if (bmi >= 18.5 && bmi < 25) { %>
+                            Your weight is in the healthy range. Keep it up!
+                        <% } else if (bmi >= 25 && bmi < 30) { %>
+                            You are overweight. Regular exercise can help.
+                        <% } else { %>
+                            You are obese. Please consult with a healthcare provider.
+                        <% } %>
+                    </p>
+                </div>
+                
+                <!-- Calorie Card -->
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <i class="fas fa-fire stat-icon"></i>
+                        <h3>Daily Calorie Needs</h3>
+                    </div>
+                    <div class="stat-value"><%= calorieIntake %></div>
+                    <p class="stat-subtitle">kcal per day</p>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Your daily requirement</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <p class="stat-description">
+                        Based on your activity level and body metrics. Adjust as needed for weight goals.
+                    </p>
+                </div>
+                
+                <!-- Weight Progress Card -->
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <i class="fas fa-chart-line stat-icon"></i>
+                        <h3>Weight Progress</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                    <p class="stat-description">
+                        Track your weight changes over time to monitor progress.
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Weight Progress Chart
+        const weightData = {
+            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            datasets: [{
+                label: "Weight (kg)",
+                data: [80, 78, 76, 75, 74, 73],
+                borderColor: "#3b82f6",
+                backgroundColor: "rgba(59, 130, 246, 0.1)",
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true
+            }]
+        };
+
+        const weightChart = new Chart(document.getElementById("weightChart"), {
+            type: "line",
+            data: weightData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            color: "rgba(0, 0, 0, 0.1)"
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+<script>
+    // Theme initialization
+    function initializeTheme() {
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        
+        if (savedTheme === 'dark' || (savedTheme === 'system-dark' && prefersDark)) {
+            document.body.setAttribute('data-theme', 'dark');
+        } else if (savedTheme === 'light' || (savedTheme === 'system-light' && !prefersDark)) {
+            document.body.setAttribute('data-theme', 'light');
+        } else if (savedTheme?.startsWith('system')) {
+            document.body.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+        } else {
+            // Default to system preference if no saved theme
+            document.body.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+        }
+    }
+
+    // Call on page load
+    initializeTheme();
+
+    // Listen for system theme changes
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        if (!localStorage.getItem('theme') || localStorage.getItem('theme').startsWith('system')) {
+            document.body.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+        }
+    });
+
+    // Profile form submission
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Reset alerts and errors
+        document.getElementById('successAlert').style.display = 'none';
+        document.getElementById('errorAlert').style.display = 'none';
+        document.querySelectorAll('.error-message').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn.innerHTML;
+        
+        // Disable button and show loading
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+        
+        try {
+            const formData = {
+                name: form.name.value,
+                email: form.email.value,
+                gender: form.gender.value,
+                age: parseInt(form.age.value),
+                height: parseInt(form.height.value),
+                weight: parseInt(form.weight.value),
+                activityLevel: form.activityLevel.value
+            };
+            
+            // Client-side validation
+            let isValid = true;
+            
+            if (!formData.name || formData.name.trim().length < 2) {
+                document.getElementById('nameError').textContent = 'Name must be at least 2 characters';
+                document.getElementById('nameError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (!formData.age || formData.age < 1 || formData.age > 120) {
+                document.getElementById('ageError').textContent = 'Please enter a valid age (1-120)';
+                document.getElementById('ageError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (!formData.height || formData.height < 30 || formData.height > 300) {
+                document.getElementById('heightError').textContent = 'Please enter a valid height (30-300 cm)';
+                document.getElementById('heightError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (!formData.weight || formData.weight < 1 || formData.weight > 500) {
+                document.getElementById('weightError').textContent = 'Please enter a valid weight (1-500 kg)';
+                document.getElementById('weightError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                throw new Error('Please fix the form errors');
+            }
+            
+            const response = await fetch('/update-profile', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.message || 'Failed to update profile');
+            }
+            
+            if (data.success) {
+                document.getElementById('successAlert').textContent = 'Profile updated successfully!';
+                document.getElementById('successAlert').style.display = 'block';
+                
+                // Update the header with new name
+                document.querySelector('.profile-info h2').textContent = formData.name;
+                
+                // Scroll to show success message
+                document.getElementById('successAlert').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            } else {
+                throw new Error(data.message || 'Failed to update profile');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('errorAlert').textContent = error.message || 'An error occurred. Please try again.';
+            document.getElementById('errorAlert').style.display = 'block';
+            
+            // Scroll to show error message
+            document.getElementById('errorAlert').scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+        }
+    });
+</script>
+</body>
+</html>

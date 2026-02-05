@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symptom Results - Medico Friendly</title>
+    <link rel="stylesheet" href="homepg.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Doctor Modal Styles */
+        .doctor-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 5% auto;
+            padding: 25px;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+            color: var(--text-color);
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .close-btn:hover {
+            color: var(--accent-color);
+        }
+        
+        /* Doctor Cards */
+        .doctor-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .doctor-card h3 {
+            color: var(--accent-color);
+            margin-top: 0;
+        }
+        
+        .doctor-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .doctor-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent-color);
+        }
+        
+        .doctor-details p {
+            margin: 5px 0;
+        }
+        
+        .schedule-form {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--input-border);
+        }
+        
+        /* Condition Cards */
+        .condition-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .condition-card h4 {
+            color: var(--accent-color);
+            margin-top: 0;
+        }
+        
+        .severity-high { color: #ef4444; font-weight: bold; }
+        .severity-medium { color: #f59e0b; font-weight: bold; }
+        .severity-low { color: #10b981; font-weight: bold; }
+        
+        .find-doctor-btn {
+            background-color: var(--button-bg);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .find-doctor-btn:hover {
+            background-color: var(--button-hover-bg);
+        }
+        
+        .loading-message {
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="card">
+            <h1>Medico Friendly</h1>
+            <p>Welcome, <%= uname %>!</p>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </header>
+
+        <main class="card">
+            <section class="symptom-results">
+                <h2>Symptom Checker Results</h2>
+                
+                <% if (conditions && conditions.length > 0) { %>
+                    <h3>Possible Conditions:</h3>
+                    <% conditions.forEach(condition => { %>
+                        <div class="condition-card">
+                            <h4><%= condition.name %></h4>
+                            <p>Probability: <strong><%= (condition.probability * 100).toFixed(2) %>%</strong></p>
+                            <p>Severity: 
+                                <span class="severity-<%= condition.severity %>">
+                                    <%= condition.severity %>
+                                </span>
+                            </p>
+                            
+                            <% if (condition.needsDoctor) { %>
+                                <div class="doctor-actions">
+                                    <button class="find-doctor-btn" 
+                                            data-condition="<%= condition.name %>"
+                                            data-specialty="<%= condition.doctorInfo.specialty %>">
+                                        <i class="fas fa-user-md"></i> Find a <%= condition.doctorInfo.specialty %>
+                                    </button>
+                                    <p class="doctor-recommendation">
+                                        <i class="fas fa-info-circle"></i> 
+                                        Recommended to see a doctor <%= condition.doctorInfo.urgency %>
+                                    </p>
+                                </div>
+                            <% } %>
+                            
+                            <% if (condition.medicines && condition.medicines.length > 0) { %>
+                                <div class="medication-info">
+                                    <h5>Suggested OTC Medications:</h5>
+                                    <ul>
+                                        <% condition.medicines.forEach(med => { %>
+                                            <li>
+                                                <strong><%= med.name %></strong> - 
+                                                <%= med.dosage %> 
+                                                <% if (med.max) { %>
+                                                    (Max: <%= med.max %>)
+                                                <% } %>
+                                            </li>
+                                        <% }); %>
+                                    </ul>
+                                </div>
+                            <% } %>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="no-results">
+                        <p>No conditions identified based on your symptoms.</p>
+                    </div>
+                <% } %>
+                
+                <div class="action-buttons">
+                    <a href="/home" class="btn-primary"><i class="fas fa-home"></i> Back to Home</a>
+                    <a href="/symptom-checker" class="btn-secondary"><i class="fas fa-notes-medical"></i> Check New Symptoms</a>
+                </div>
+            </section>
+        </main>
+
+        <!-- Doctor Modal -->
+        <div id="doctorModal" class="doctor-modal">
+            <div class="modal-content">
+                <span class="close-btn">&times;</span>
+                <h2 id="modalTitle">Find a Doctor</h2>
+                <div id="doctorResults">
+                    <p class="loading-message"><i class="fas fa-spinner fa-spin"></i> Loading doctors...</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2023 Medico Friendly. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM fully loaded and parsed');
+            
+            // Doctor search functionality
+            const findDoctorBtns = document.querySelectorAll('.find-doctor-btn');
+            const doctorModal = document.getElementById('doctorModal');
+            const closeBtn = document.querySelector('.close-btn');
+            const doctorResults = document.getElementById('doctorResults');
+            const modalTitle = document.getElementById('modalTitle');
+            
+            // Debug: Log buttons found
+            console.log(`Found ${findDoctorBtns.length} doctor buttons`);
+            
+            // Open modal when find doctor button is clicked
+            findDoctorBtns.forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    console.log('Find doctor button clicked');
+                    
+                    const condition = this.getAttribute('data-condition');
+                    const specialty = this.getAttribute('data-specialty');
+                    
+                    console.log(`Condition: ${condition}, Specialty: ${specialty}`);
+                    
+                    modalTitle.textContent = `Find a ${specialty} for ${condition}`;
+                    doctorModal.style.display = 'block';
+                    doctorResults.innerHTML = '<p class="loading-message"><i class="fas fa-spinner fa-spin"></i> Loading doctors...</p>';
+                    
+                    try {
+                        console.log(`Fetching doctors for specialty: ${specialty}`);
+                        const response = await fetch(`/api/doctors?specialty=${encodeURIComponent(specialty)}`);
+                        
+                        console.log('Response received', response);
+                        
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        
+                        const data = await response.json();
+                        console.log('Doctor data:', data);
+                        
+                        if (data.success && data.doctors && data.doctors.length > 0) {
+                            doctorResults.innerHTML = data.doctors.map(doctor => `
+                                <div class="doctor-card">
+                                    <div class="doctor-info">
+                                        <img src="${doctor.image || '/images/default-doctor.jpg'}" 
+                                             alt="${doctor.name}" 
+                                             class="doctor-image"
+                                             onerror="this.src='/images/default-doctor.jpg'">
+                                        <div class="doctor-details">
+                                            <h3>${doctor.name}</h3>
+                                            <p><strong>Specialty:</strong> ${doctor.specialty}</p>
+                                            <p><strong>Location:</strong> ${doctor.location}</p>
+                                            <p><strong>Phone:</strong> ${doctor.phone || 'Not available'}</p>
+                                            <p><strong>Rating:</strong> ${doctor.rating}/5</p>
+                                            <p><strong>Distance:</strong> ${doctor.distance}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="availability">
+                                        <h4>Availability:</h4>
+                                        <ul>
+                                            ${doctor.availability.map(time => `<li><i class="far fa-clock"></i> ${time}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="schedule-form">
+                                        <h4><i class="fas fa-calendar-plus"></i> Schedule Appointment</h4>
+                                        <form class="appointment-form" data-doctor-id="${doctor.id}">
+                                            <div class="form-group">
+                                                <label for="appointmentTime-${doctor.id}">Date & Time:</label>
+                                                <input type="datetime-local" 
+                                                       id="appointmentTime-${doctor.id}" 
+                                                       name="appointmentTime" 
+                                                       required 
+                                                       class="form-control">
+                                            </div>
+                                            <input type="hidden" name="condition" value="${condition}">
+                                            <button type="submit" class="btn-primary">
+                                                <i class="fas fa-calendar-check"></i> Schedule Appointment
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            `).join('');
+                            
+                            // Add form submission handlers
+                            document.querySelectorAll('.appointment-form').forEach(form => {
+                                form.addEventListener('submit', async function(e) {
+                                    e.preventDefault();
+                                    console.log('Appointment form submitted');
+                                    
+                                    const submitBtn = this.querySelector('button[type="submit"]');
+                                    const originalText = submitBtn.innerHTML;
+                                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scheduling...';
+                                    submitBtn.disabled = true;
+                                    
+                                    const doctorId = this.getAttribute('data-doctor-id');
+                                    const formData = new FormData(this);
+                                    const appointmentData = {
+                                        doctorId: doctorId,
+                                        dateTime: formData.get('appointmentTime'),
+                                        symptoms: formData.get('condition')
+                                    };
+                                    
+                                    console.log('Sending appointment data:', appointmentData);
+                                    
+                                    try {
+                                        const response = await fetch('/api/schedule-appointment', {
+                                            method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json'
+                                            },
+                                            body: JSON.stringify(appointmentData)
+                                        });
+                                        
+                                        console.log('Appointment response:', response);
+                                        
+                                        const data = await response.json();
+                                        console.log('Appointment response data:', data);
+                                        
+                                        if (data.success) {
+                                            alert('Appointment scheduled successfully! Check your email for confirmation.');
+                                            doctorModal.style.display = 'none';
+                                        } else {
+                                            alert('Failed to schedule appointment: ' + (data.message || 'Unknown error'));
+                                        }
+                                    } catch (error) {
+                                        console.error('Error:', error);
+                                        alert('Failed to schedule appointment. Please try again.');
+                                    } finally {
+                                        submitBtn.innerHTML = originalText;
+                                        submitBtn.disabled = false;
+                                    }
+                                });
+                            });
+                        } else {
+                            doctorResults.innerHTML = `
+                                <div class="no-doctors">
+                                    <p><i class="fas fa-exclamation-circle"></i> No doctors found for "${specialty}" in your area.</p>
+                                    <p>Please try searching for a "General Practitioner" or contact our support.</p>
+                                    <button class="btn-primary" onclick="window.location.href='/contact'">
+                                        <i class="fas fa-headset"></i> Contact Support
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        doctorResults.innerHTML = `
+                            <div class="error-message">
+                                <p><i class="fas fa-exclamation-triangle"></i> Failed to load doctors. Please try again later.</p>
+                                <p>${error.message}</p>
+                            </div>
+                        `;
+                    }
+                });
+            });
+            
+            // Close modal
+            closeBtn.addEventListener('click', function() {
+                console.log('Close button clicked');
+                doctorModal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === doctorModal) {
+                    console.log('Clicked outside modal - closing');
+                    doctorModal.style.display = 'none';
+                }
+            });
+            
+            // Close with Escape key
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    console.log('Escape key pressed - closing modal');
+                    doctorModal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
